@@ -1,0 +1,28 @@
+# Push a tag like v1.2.0 and get a GitHub Release with auto-generated notes.
+# Optional: attach build output by setting ASSET_GLOB below.
+name: Release on tag
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+env:
+  ASSET_GLOB: "" # e.g. "dist/*.zip"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$ASSET_GLOB" ]; then
+            gh release create "$GITHUB_REF_NAME" $ASSET_GLOB --generate-notes --verify-tag
+          else
+            gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
